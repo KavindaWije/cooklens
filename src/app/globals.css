@@ -57,6 +57,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Taps respond instantly (no double-tap-zoom wait). */
+  touch-action: manipulation;
   scroll-padding-top: 72px;
 }
 
@@ -209,9 +211,8 @@ input:focus {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--bg) 95%, transparent);
-  backdrop-filter: saturate(1.6) blur(14px);
-  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  /* Solid colour, no blur: a blurred sticky bar is redrawn on every scroll frame, which stutters on phones. */
+  background: var(--bg);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
 }
 .topbar-inner {
@@ -1093,9 +1094,27 @@ input:focus {
 }
 
 /* Skeleton while a recipe is being written */
+/* Same size as a real recipe card, so the page doesn't jump when a recipe arrives. */
 .card.skeleton {
   padding: 18px;
+  min-height: 840px;
 }
+.sk-tabs {
+  display: flex;
+  gap: 10px;
+  margin: 8px 0 22px;
+}
+.sk-tabs .bar {
+  flex: 1;
+  height: 36px;
+  border-radius: 12px;
+  margin: 0;
+}
+.skeleton .sk-item {
+  height: 18px;
+  margin-bottom: 26px;
+}
+.w60x { width: 60%; }
 .skeleton .bar {
   height: 14px;
   border-radius: 8px;
@@ -1649,9 +1668,7 @@ input:focus {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(10, 14, 12, 0.5);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(10, 14, 12, 0.6);
   display: grid;
   place-items: center;
   padding: 16px;
@@ -1663,6 +1680,7 @@ input:focus {
   max-width: 420px;
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--card);
   border-radius: 24px;
   padding: 26px 22px 22px;
@@ -1897,4 +1915,12 @@ input:focus {
   text-align: center;
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+/* Swiping a horizontal row (photos, chips, diet buttons) scrolls only that row,
+   not the whole page or the browser's back gesture. */
+.scroll-x,
+.thumbs {
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }

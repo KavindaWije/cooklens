@@ -333,7 +333,7 @@ export default function Home() {
               <RecipeCard key={r.id} recipe={r} />
             ))}
             {Array.from({ length: pending }, (_, i) => (
-              <RecipeSkeleton key={`s${i}`} />
+              <RecipeSkeleton key={`slot${recipes.length + i}`} />
             ))}
           </div>
         </section>

@@ -259,8 +259,13 @@ export function RecipeSkeleton() {
           <div className="bar w50" />
         </div>
       </div>
-      <div className="bar w90" />
-      <div className="bar w70" />
+      <div className="sk-tabs">
+        <div className="bar" />
+        <div className="bar" />
+      </div>
+      {["w90", "w70", "w80", "w60x", "w90", "w70", "w80", "w50"].map((w, i) => (
+        <div key={i} className={`bar sk-item ${w}`} />
+      ))}
     </div>
   );
 }
