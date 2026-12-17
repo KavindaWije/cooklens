@@ -1512,19 +1512,15 @@ input:focus {
     align-items: start;
     gap: 28px;
   }
+  /* No inner scrollbar: the whole page scrolls. --panel-top is set in page.tsx. */
   .panel {
     position: sticky;
-    top: 76px;
-    max-height: calc(100vh - 92px);
-    overflow-y: auto;
-    padding: 2px 4px 4px 2px;
-    scrollbar-width: thin;
+    top: var(--panel-top, 76px);
   }
+  /* "Find recipes" stays at the bottom of the window, like on phones. */
   .cta-bar {
-    position: static;
     margin: 0;
-    padding: 0;
-    background: none;
+    padding: 14px 0 16px;
   }
   .results {
     padding-top: 2px;

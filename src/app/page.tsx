@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PhotoCapture } from "@/components/PhotoCapture.tsx";
 import { RecipeCard, RecipeSkeleton } from "@/components/RecipeCard.tsx";
 import { Topbar } from "@/components/Topbar.tsx";
 import { ChefIcon, ClockIcon, FlameIcon, MinusIcon, PlusIcon, SparkleIcon, XIcon } from "@/components/icons.tsx";
+import { normalize } from "@/lib/foods.ts";
 import type { DetectedIngredient, Recipe, RecipeStreamEvent } from "@/lib/types.ts";
 
 type Chip = { name: string; uncertain?: boolean };
@@ -48,15 +49,37 @@ export default function Home() {
 
   const abortRef = useRef<AbortController | null>(null);
   const resultsRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  // Laptop/desktop: the left column stays in view while recipes scroll. If it is taller
+  // than the window, it scrolls with the page until its bottom is visible, then stays put
+  // (a negative sticky top), so nothing is ever cut off and there is no inner scrollbar.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const update = () => {
+      const top = Math.min(76, window.innerHeight - panel.offsetHeight - 16);
+      panel.style.setProperty("--panel-top", `${Math.round(top)}px`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(panel);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   function addNames(names: string[], uncertain = false) {
     setChips((prev) => {
-      const have = new Set(prev.map((c) => c.name));
+      // "egg" and "eggs" are the same ingredient.
+      const have = new Set(prev.map((c) => normalize(c.name)));
       const next = [...prev];
       for (const raw of names) {
         const name = raw.trim().toLowerCase();
-        if (name && name.length <= 60 && !have.has(name)) {
-          have.add(name);
+        if (name && name.length <= 60 && !have.has(normalize(name))) {
+          have.add(normalize(name));
           next.push({ name, uncertain });
         }
       }
@@ -133,7 +156,8 @@ export default function Home() {
   }
 
   const pending = loading ? Math.max(0, RECIPE_COUNT - recipes.length) : 0;
-  const quickAdd = SUGGESTIONS.filter((s) => !chips.some((c) => c.name === s));
+  const added = new Set(chips.map((c) => normalize(c.name)));
+  const quickAdd = SUGGESTIONS.filter((s) => !added.has(normalize(s)));
   const canSearch = chips.length > 0 && !loading && !detecting;
 
   return (
@@ -163,7 +187,7 @@ export default function Home() {
       </section>
 
       <div className="layout">
-        <aside className="panel">
+        <aside className="panel" ref={panelRef}>
           <section className="card step">
             <h2>
               <span className="step-num">1</span> Your ingredients
