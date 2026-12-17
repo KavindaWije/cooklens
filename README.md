@@ -1,8 +1,79 @@
-# CookLens
+# 🍳 CookLens: AI recipes and calories from your ingredients
 
-Type your ingredients or take a photo of them, and get recipes with calorie and macro counts.
+**Type your ingredients or snap a photo of your fridge, and get recipes in seconds, with accurate calories and macros you can adjust.**
 
-## Run it
+🔗 **Live demo:** https://cooklens-six.vercel.app
+
+![Next.js](https://img.shields.io/badge/Next.js_16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google_Gemini_API-8E75B2?logo=googlegemini&logoColor=white)
+![Turso](https://img.shields.io/badge/Turso_(libSQL)-4FF8D2?logo=turso&logoColor=black)
+![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-21_passing-2ea44f)
+
+![CookLens screenshot](docs/screenshot.png)
+
+## ✨ Features
+
+### 📸 AI ingredient detection from photos
+- Take photos with the phone camera or a live webcam view on desktop, or upload up to **6 photos at once** from the gallery.
+- Photos are resized in the browser to 1536 px, with EXIF rotation handled, before upload. Uploads stay small but detail is kept.
+- **Gemini vision** reads each photo at high resolution. A strict prompt matches names to a known food list and detects even **spices, herbs and small items**.
+- Results are **de-duplicated** (for example, "egg" and "eggs" become one item, and each type of meat appears once). Items the AI is unsure about are marked so the user can check them.
+- Users review the detected list before cooking: remove wrong items or add missing ones.
+
+### 🤖 Streaming AI recipe generation
+- Gemini writes **3 recipes**, sent as **streamed JSON lines**, so each recipe card appears as soon as it is ready instead of after one long wait.
+- Every AI response is **validated and cleaned on the server**: types, lengths and limits are checked, and broken output is dropped rather than shown.
+- Each recipe has a title, description, cooking time, servings, difficulty, tags, ingredients with amounts and grams, and 4–8 clear steps.
+- Recipes use what you have. At most 2 extra ingredients per recipe, shown in a **"You'll also need"** note.
+
+### 🥗 Smart preferences
+- **8 diet filters:** Any, Vegetarian, Vegan, Eggetarian, High protein, Low carb, Gluten free, Dairy free.
+- **Max cooking time:** 15 min, 30 min, 1 hour or any.
+- **Servings stepper** from 1 to 8 people.
+- **Quick add** chips for common ingredients. Chips already added are hidden, so several items can be added in a row.
+
+### 🔥 Accurate, editable calories and macros
+- **The AI never calculates calories.** It only estimates ingredient weights. Nutrition comes from **USDA** data through a 3-level lookup:
+  1. a local table of about 145 common foods (instant)
+  2. the **USDA FoodData Central API** (cached)
+  3. an AI estimate as a last fallback, clearly marked with **≈**
+- Every ingredient shows where its numbers came from: ✓ table, U USDA, ≈ estimate, ? not counted.
+- **Edit the grams** of any ingredient and calories, protein, carbs and fat **recalculate instantly in the browser**, with a calorie ring and macro bars.
+
+### 🔐 Accounts and saved recipes
+- **Email and password sign-up** with passwords hashed using **scrypt**.
+- **Sign in with Google** using **OAuth 2.0 with PKCE** and `state` checks, built from scratch without an auth library. Accounts with the same verified email are linked automatically.
+- **Secure sessions:** a random token in an **httpOnly cookie** lasting 30 days, with only a **hash** of the token stored in the database.
+- **Save favourites** with ♥, including your own edited amounts, and view them on the `/saved` page.
+
+### 🛡️ Security and reliability
+- **Rate limiting** per visitor on photo detection, recipe generation, login and sign-up, so the AI quota can't be abused.
+- **Same-origin checks** on every request that changes data, against CSRF.
+- Server-side **input validation** for all API routes. Secret keys never reach the browser.
+- A **privacy policy page**, needed for publishing the Google sign-in.
+
+### ⚡ Performance and design
+- **Responsive layout** for phone, tablet and desktop. On desktop, a sticky ingredient panel sits beside the results with no inner scrollbar.
+- Smooth scrolling on phones. **Skeleton cards** match the real cards, cutting layout shift (**CLS**) from **0.73 to 0.02**.
+- Caching for USDA lookups and repeated searches.
+- Accessible controls: ARIA labels, `aria-pressed` toggles and keyboard-friendly buttons.
+
+## 🧰 Tech stack
+
+| Area | Technology |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, hand-written CSS |
+| AI | Google Gemini API (`@google/genai`): vision for detection, streaming text for recipes |
+| Nutrition data | USDA FoodData Central API plus a local nutrition table |
+| Database | Turso (libSQL) in production, SQLite locally |
+| Auth | Custom email/password (scrypt) and Google OAuth 2.0 with PKCE |
+| Hosting | Vercel, with automatic deploys from GitHub |
+| Testing | Node.js built-in test runner (21 tests: calories, parsing, auth, Google OAuth) |
+
+## Run it locally
 
 1. Install [Node.js](https://nodejs.org) 20 or newer.
 2. Get a free Gemini API key at <https://aistudio.google.com/apikey>.
@@ -32,7 +103,7 @@ On a laptop or desktop, **Take photo** opens a live webcam view where you can ta
 ## How it works
 
 ```
-photo ── resized in browser (~1024px) ──> /api/detect ──> Gemini lists ingredients
+photo ── resized in browser (1536px) ──> /api/detect ──> Gemini lists ingredients
                                                            │
              user checks the list (removes/adds items) <───┘
                           │
@@ -75,11 +146,10 @@ photo ── resized in browser (~1024px) ──> /api/detect ──> Gemini lis
 
 Users sign up with name, email and password, then tap ♥ on a recipe to save it with their own amounts. Saved recipes are on `/saved`.
 
-- Data is stored in `data/cooklens.db`, a SQLite database built into Node.js. It's created on first use and is in `.gitignore`. Back up this file to keep users' accounts.
+- On your computer, data is stored in `data/cooklens.db` (SQLite). It's created on first use and is in `.gitignore`. The live site uses Turso instead (see below).
 - Passwords are hashed with scrypt. Sessions use a random token in an httpOnly cookie that lasts 30 days, and only a hash of the token is stored.
 - Requests that change data must come from the site itself. Login and sign-up are rate-limited.
 - **Continue with Google** appears once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set (see below). If a Google account's verified email matches an existing account, the two are linked, so saved recipes are kept.
-- **Before hosting online:** serverless hosts like Vercel don't keep files on disk, so move the queries in `src/lib/db.ts` and `src/lib/favorites.ts` to a hosted database (e.g. Turso or Postgres). On a normal server or VPS, the SQLite file works as-is.
 
 ### Setting up Google sign-in
 
