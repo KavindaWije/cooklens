@@ -133,6 +133,7 @@ export default function Home() {
   }
 
   const pending = loading ? Math.max(0, RECIPE_COUNT - recipes.length) : 0;
+  const quickAdd = SUGGESTIONS.filter((s) => !chips.some((c) => c.name === s));
   const canSearch = chips.length > 0 && !loading && !detecting;
 
   return (
@@ -198,7 +199,7 @@ export default function Home() {
 
             {justAdded && <p className="notice">{justAdded}</p>}
 
-            {chips.length > 0 ? (
+            {chips.length > 0 && (
               <>
                 <div className="chips-head">
                   <span>{chips.length} ingredient{chips.length > 1 ? "s" : ""}</span>
@@ -226,10 +227,13 @@ export default function Home() {
                   ))}
                 </ul>
               </>
-            ) : (
+            )}
+
+            {/* Stays visible so several can be added; items already added drop out of the list. */}
+            {quickAdd.length > 0 && (
               <div className="suggestions">
                 <span>Quick add:</span>
-                {SUGGESTIONS.map((s) => (
+                {quickAdd.map((s) => (
                   <button key={s} className="chip-suggest" onClick={() => addNames([s])}>
                     + {s}
                   </button>

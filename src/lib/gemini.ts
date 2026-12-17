@@ -4,6 +4,8 @@
 import { ApiError, GoogleGenAI, ThinkingLevel, type ThinkingConfig } from "@google/genai";
 
 export const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+/** Model for reading photos. Set GEMINI_VISION_MODEL to use a stronger one just for photos. */
+export const VISION_MODEL = process.env.GEMINI_VISION_MODEL || MODEL;
 
 let client: GoogleGenAI | null = null;
 
@@ -23,6 +25,12 @@ export function fastThinking(): ThinkingConfig {
   // Gemini 2.x models use a token budget; Gemini 3.x uses a level.
   if (/^gemini-2\./.test(MODEL)) return { thinkingBudget: 0 };
   return { thinkingLevel: ThinkingLevel.LOW };
+}
+
+/** A little more thinking for photos: telling similar foods apart needs a closer look. */
+export function visionThinking(): ThinkingConfig {
+  if (/^gemini-2\./.test(VISION_MODEL)) return { thinkingBudget: 1024 };
+  return { thinkingLevel: ThinkingLevel.MEDIUM };
 }
 
 /** Turn any error into a status code and a message safe to show users. */

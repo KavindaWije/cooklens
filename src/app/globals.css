@@ -600,6 +600,9 @@ input:focus {
   scrollbar-width: none;
   margin: 0 -18px;
   padding: 2px 18px;
+  /* Snap buttons to the card's inner edge, not the row's outer edge,
+     so the first button lines up with everything else. */
+  scroll-padding-inline: 18px;
   scroll-snap-type: x proximity;
 }
 .segmented.scroll-x::-webkit-scrollbar {
@@ -1349,6 +1352,7 @@ input:focus {
   .segmented.scroll-x {
     margin: 0 -16px;
     padding: 2px 16px;
+    scroll-padding-inline: 16px;
   }
 
   /* Time: one row of four equal buttons; servings on its own row */

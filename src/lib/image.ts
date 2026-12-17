@@ -1,9 +1,9 @@
 // Browser-only: shrink a photo before upload. A 4-10 MB phone photo becomes
-// roughly 100-250 KB, which uploads and is processed by the AI much faster,
-// with no real loss in how well food is recognized.
+// roughly 300-600 KB, which uploads and is processed by the AI much faster,
+// while keeping enough detail to tell similar foods apart and read labels.
 
-const MAX_SIDE = 1024;
-const QUALITY = 0.85;
+const MAX_SIDE = 1536;
+const QUALITY = 0.88;
 
 export async function resizeImage(file: File): Promise<{ base64: string; mimeType: string; previewUrl: string }> {
   // createImageBitmap applies the photo's EXIF rotation, so phone photos stay upright.
