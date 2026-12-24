@@ -88,7 +88,7 @@
 
 6. Open <http://localhost:3000>.
 
-`npm test` runs the calorie and parsing tests. `npm run build` followed by `npm start` runs the production version.
+`npm test` runs all 21 tests: calories, recipe parsing, auth and Google OAuth. `npm run build` followed by `npm start` runs the production version.
 
 ## Use it on your phone or tablet
 
