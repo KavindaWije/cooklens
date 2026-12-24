@@ -138,9 +138,17 @@ photo ── resized in browser (1536px) ──> /api/detect ──> Gemini list
 | `src/lib/nutrition.ts` | Looks up nutrition: table, then USDA, then AI estimate |
 | `src/lib/recipes.ts` | Recipe prompt, request checks, and parsing of the AI's output |
 | `src/lib/gemini.ts` | All AI provider code. To switch to another AI, change this file. |
-| `src/lib/rateLimit.ts` | Per-visitor limits (20 photos / 15 recipe searches per 10 minutes) |
-| `src/app/api/*` | The two API routes |
-| `src/app/page.tsx`, `src/components/RecipeCard.tsx` | The website |
+| `src/lib/rateLimit.ts` | Per-visitor limits per 10 minutes: 20 photos, 15 recipe searches, 10 login or sign-up attempts |
+| `src/lib/image.ts` | Shrinks photos in the browser before upload |
+| `src/lib/auth.ts` | Accounts, scrypt password hashing and sessions |
+| `src/lib/google.ts` | Google sign-in (OAuth 2.0 with PKCE) |
+| `src/lib/db.ts` | Database: local SQLite file or Turso online |
+| `src/lib/favorites.ts` | Checks and stores saved recipes |
+| `src/lib/recipeKey.ts` | Short recipe fingerprint used to tell if a recipe is already saved |
+| `src/app/api/detect`, `src/app/api/recipes` | Photo ingredient detection and recipe generation |
+| `src/app/api/auth/*` | Sign-up, login, logout, current user and Google sign-in |
+| `src/app/api/favorites/*` | Save, list and remove saved recipes |
+| `src/app/page.tsx`, `src/app/saved`, `src/components/*` | The website pages and components |
 
 ## Accounts and saved recipes
 
